@@ -36,10 +36,10 @@ adapter_measure_coverage() {
   local out
   if [[ -n "$COVERAGE_PATTERN" ]]; then
     # Filter by pattern and calculate aggregate coverage
-    out="$(/bin/sh -lc "$COVERAGE_COMMAND | grep \"$COVERAGE_PATTERN\" | awk '{sum+=\$2; miss+=\$3} END {if (sum>0) printf \"%.1f%%\\n\", (sum-miss)*100/sum; else print \"0.0%\"}'" 2>/dev/null)"
+    out="$(eval "$COVERAGE_COMMAND" 2>/dev/null | grep "$COVERAGE_PATTERN" | awk '{sum+=$2; miss+=$3} END {if (sum>0) printf "%.1f%%\n", (sum-miss)*100/sum; else print "0.0%"}')"
   else
     # Extract total coverage from last line
-    out="$(/bin/sh -lc "$COVERAGE_COMMAND | tail -n1 | awk '{print \$NF}'" 2>/dev/null)"
+    out="$(eval "$COVERAGE_COMMAND" 2>/dev/null | tail -n1 | awk '{print $NF}')"
   fi
   set -e
 

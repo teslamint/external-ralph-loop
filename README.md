@@ -159,14 +159,14 @@ prompt_file: "./prompts/my-custom-prompt.txt"
 ## Output & Artifacts
 
 Each iteration creates:
-- `pytest.stdout.txt` / `pytest.stderr.txt` - Test output
+- `test.stdout.txt` / `test.stderr.txt` - Test output
 - `coverage.*.txt` - Coverage reports
 - `prompt.combined.txt` - Full prompt sent to Claude
 - `claude.log` - Claude's response and tool usage
 
 Archives are saved to `WORK_DIR`:
-- `coverage-improvement-iter{N}-{timestamp}.tar.gz` - Per-iteration
-- `coverage-improvement-final-{timestamp}.tar.gz` - Complete session
+- `ralph-loop-iter{N}-{timestamp}.tar.gz` - Per-iteration
+- `ralph-loop-final-{timestamp}.tar.gz` - Complete session
 
 ## Examples
 
@@ -208,7 +208,7 @@ Contributions welcome! To add a new language adapter:
 2. Implement required functions:
    - `adapter_run_tests(iter_dir)`
    - `adapter_measure_coverage(iter_dir)`
-   - `adapter_get_defaults()`
+   - `adapter_apply_defaults()`
 3. Add example config in `examples/yourlanguage/`
 4. Update README with language-specific docs
 

@@ -37,6 +37,11 @@ CLEANUP_WORK_DIR="${CLEANUP_WORK_DIR:-false}"
 # ====== Utilities ======
 die() { echo "[ERROR] $*" >&2; exit 1; }
 
+validate_numeric() {
+  local name="$1" value="$2"
+  [[ "$value" =~ ^[0-9]+(\.[0-9]+)?$ ]] || die "Invalid $name: '$value' (must be numeric)"
+}
+
 check_cmd() {
   command -v "$1" >/dev/null 2>&1 || die "Command not found: '$1'. Check PATH or installation."
 }
@@ -54,7 +59,7 @@ parse_yaml_config() {
 
   echo "[CONFIG] Loading configuration from: $config_file"
 
-  while IFS=': ' read -r key value || [[ -n "$key" ]]; do
+  while IFS=':' read -r key value || [[ -n "$key" ]]; do
     # Skip comments and empty lines
     [[ "$key" =~ ^[[:space:]]*# ]] && continue
     [[ -z "$key" ]] && continue
@@ -112,6 +117,10 @@ source "$ADAPTER_FILE"
 # Apply adapter defaults for unset values
 adapter_apply_defaults
 
+# Validate numeric configuration values
+validate_numeric "TARGET_COVERAGE" "$TARGET_COVERAGE"
+validate_numeric "MAX_ITERATIONS" "$MAX_ITERATIONS"
+
 # ====== Dependency Checks ======
 check_cmd grep
 check_cmd awk
@@ -119,7 +128,7 @@ check_cmd bc
 check_cmd tee
 check_cmd tar
 check_cmd gzip
-check_cmd "$CLAUDE_CLI_CMD" || echo "[WARN] Claude CLI not found. Will fail on invocation."
+check_cmd "$CLAUDE_CLI_CMD"
 
 # Create work directory
 mkdir -p "$WORK_DIR"

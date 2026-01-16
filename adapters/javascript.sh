@@ -6,7 +6,6 @@
 adapter_apply_defaults() {
   : "${TEST_COMMAND:=npm test -- --coverage}"
   : "${COVERAGE_COMMAND:=npx c8 report --reporter=text}"
-  : "${COVERAGE_PATTERN:=^src/}"
 }
 
 # Run tests and capture output
