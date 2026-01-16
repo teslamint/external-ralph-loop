@@ -1,0 +1,34 @@
+# Example Ralph Loop configuration for JavaScript/TypeScript projects
+# Copy this to your project root and customize as needed
+
+# Language adapter to use
+language: javascript
+
+# Test command
+# Common alternatives:
+#   - npm test -- --coverage
+#   - yarn test --coverage
+#   - pnpm test --coverage
+#   - npx vitest --coverage
+test_command: "npm test -- --coverage"
+
+# Coverage report command
+# Common alternatives:
+#   - npx c8 report --reporter=text
+#   - npx nyc report --reporter=text
+#   - (jest outputs coverage during test run)
+coverage_command: "npx c8 report --reporter=text"
+
+# Regex pattern to filter coverage paths
+# Only lines matching this pattern will be included
+# For JavaScript, typically filter to source directory
+coverage_pattern: "^src/"
+
+# Target coverage percentage to achieve
+target_coverage: 80
+
+# Maximum iterations before stopping
+max_iterations: 10
+
+# Custom prompt file (optional)
+prompt_file: ""

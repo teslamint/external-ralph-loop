@@ -1,0 +1,32 @@
+# Example Ralph Loop configuration for Go projects
+# Copy this to your project root and customize as needed
+
+# Language adapter to use
+language: go
+
+# Test command
+# Common alternatives:
+#   - go test -coverprofile=coverage.out ./...
+#   - go test -v -coverprofile=coverage.out ./...
+#   - make test-coverage
+test_command: "go test -coverprofile=coverage.out ./..."
+
+# Coverage report command
+# Common alternatives:
+#   - go tool cover -func=coverage.out
+#   - go tool cover -html=coverage.out -o coverage.html
+coverage_command: "go tool cover -func=coverage.out"
+
+# Regex pattern to filter coverage paths
+# Go's coverage output format is different, pattern may not apply
+# Leave empty to use total coverage
+coverage_pattern: ""
+
+# Target coverage percentage to achieve
+target_coverage: 75
+
+# Maximum iterations before stopping
+max_iterations: 10
+
+# Custom prompt file (optional)
+prompt_file: ""

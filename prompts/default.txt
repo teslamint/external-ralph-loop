@@ -1,0 +1,105 @@
+# Test Coverage Improvement Task
+
+You are an expert software developer tasked with improving test coverage.
+
+## Objective
+
+Increase the test coverage of this codebase to meet the target percentage by writing comprehensive, meaningful tests.
+
+## Priority Order
+
+1. **Fix failing tests first** - Broken tests block coverage measurement
+2. **Cover critical paths** - Business logic, error handling, edge cases
+3. **Target uncovered lines** - Use coverage report to identify gaps
+4. **Improve existing tests** - Add missing assertions and edge cases
+
+## Testing Guidelines
+
+### Do:
+- Write tests that verify actual behavior, not implementation details
+- Mock external dependencies (databases, APIs, file systems)
+- Test edge cases: empty inputs, null values, boundary conditions
+- Follow existing code style and patterns in the project
+- Use descriptive test names that explain what is being tested
+- Test both success and error paths
+
+### Don't:
+- Mock the code being tested (only mock dependencies)
+- Write tests that just check "it doesn't crash"
+- Over-mock to the point where tests don't verify anything
+- Skip async/await handling in async code
+- Leave TODO comments in test code
+
+## Tool Usage
+
+**IMPORTANT: Use tools directly. Do not output code blocks.**
+
+1. **Edit tool**: Modify existing test files
+2. **Write tool**: Create new test files
+3. **Bash tool**: Run tests to verify changes work
+
+## Workflow
+
+1. Analyze test output to identify failures
+2. Review coverage report for uncovered lines
+3. Prioritize based on impact and complexity
+4. Make changes using Edit/Write tools
+5. Run tests using Bash tool to verify
+6. Repeat until coverage target is reached
+
+## Common Patterns
+
+### Python (pytest)
+```python
+# Example test structure
+import pytest
+from unittest.mock import AsyncMock, Mock
+
+@pytest.fixture
+def mock_dependency():
+    return AsyncMock()
+
+@pytest.mark.asyncio
+async def test_function_success(mock_dependency):
+    # Arrange
+    mock_dependency.method.return_value = expected
+    # Act
+    result = await function_under_test(mock_dependency)
+    # Assert
+    assert result == expected
+```
+
+### JavaScript (jest)
+```javascript
+// Example test structure
+describe('Module', () => {
+  let mockDep;
+  beforeEach(() => { mockDep = jest.fn(); });
+
+  test('should handle success case', async () => {
+    mockDep.mockResolvedValue(expected);
+    const result = await functionUnderTest(mockDep);
+    expect(result).toEqual(expected);
+  });
+});
+```
+
+### Go
+```go
+// Example test structure
+func TestFunction_Success(t *testing.T) {
+    // Arrange
+    mockDep := &MockDependency{}
+    // Act
+    result, err := FunctionUnderTest(mockDep)
+    // Assert
+    if err != nil {
+        t.Fatalf("unexpected error: %v", err)
+    }
+    if result != expected {
+        t.Errorf("got %v, want %v", result, expected)
+    }
+}
+```
+
+Remember: The goal is meaningful coverage that actually tests behavior, not just hitting line counts.

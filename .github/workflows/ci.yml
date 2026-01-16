@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  shellcheck:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run ShellCheck
+        uses: ludeeus/action-shellcheck@master
+        with:
+          scandir: '.'
+          severity: warning
+
+  syntax-check:
+    name: Bash Syntax Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check main script syntax
+        run: bash -n ralph-loop.sh
+
+      - name: Check adapter syntax
+        run: |
+          for adapter in adapters/*.sh; do
+            echo "Checking $adapter..."
+            bash -n "$adapter"
+          done
+
+  test-python-adapter:
+    name: Test Python Adapter
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install uv
+        run: curl -LsSf https://astral.sh/uv/install.sh | sh
+
+      - name: Verify adapter loads
+        run: |
+          source adapters/python.sh
+          adapter_apply_defaults
+          echo "TEST_COMMAND: $TEST_COMMAND"
+          echo "COVERAGE_COMMAND: $COVERAGE_COMMAND"
+
+  test-javascript-adapter:
+    name: Test JavaScript Adapter
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Verify adapter loads
+        run: |
+          source adapters/javascript.sh
+          adapter_apply_defaults
+          echo "TEST_COMMAND: $TEST_COMMAND"
+          echo "COVERAGE_COMMAND: $COVERAGE_COMMAND"
+
+  test-go-adapter:
+    name: Test Go Adapter
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Verify adapter loads
+        run: |
+          source adapters/go.sh
+          adapter_apply_defaults
+          echo "TEST_COMMAND: $TEST_COMMAND"
+          echo "COVERAGE_COMMAND: $COVERAGE_COMMAND"
