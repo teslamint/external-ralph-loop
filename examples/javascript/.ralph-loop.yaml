@@ -19,11 +19,6 @@ test_command: "npm test -- --coverage"
 #   - (jest outputs coverage during test run)
 coverage_command: "npx c8 report --reporter=text"
 
-# Regex pattern to filter coverage paths
-# Only lines matching this pattern will be included
-# For JavaScript, typically filter to source directory
-coverage_pattern: "^src/"
-
 # Target coverage percentage to achieve
 target_coverage: 80
 

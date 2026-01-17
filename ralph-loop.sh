@@ -266,7 +266,7 @@ archive_iteration_artifacts() {
   echo "[ARCHIVE] Archiving iteration $iteration artifacts: $archive_name"
 
   if [[ -d "$iter_dir" ]]; then
-    tar -czf "$archive_name" -C "$WORK_DIR" "iter-$iteration" 2>/dev/null || {
+    tar -czf "$archive_name" -C "$WORK_DIR" "iter-$iteration" || {
       echo "[WARN] Failed to archive iteration $iteration artifacts."
       return 1
     }
@@ -293,7 +293,7 @@ archive_final_artifacts() {
   echo "[ARCHIVE] Creating final archive: $archive_name"
 
   if [[ -d "$WORK_DIR" ]]; then
-    tar -czf "$archive_name" -C "." "$WORK_DIR" 2>/dev/null || {
+    tar -czf "$archive_name" -C "." "$WORK_DIR" || {
       echo "[WARN] Failed to create final archive."
       return 1
     }

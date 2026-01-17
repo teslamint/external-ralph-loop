@@ -76,12 +76,17 @@ prompt_file: ""
 | `TARGET_COVERAGE` | `100` | Target coverage percentage |
 | `MAX_ITERATIONS` | `25` | Maximum improvement iterations |
 | `PROMPT_FILE` | (built-in) | Path to custom prompt file |
-| `COVERAGE_PATTERN` | Language-specific | Regex for coverage path filtering |
+| `COVERAGE_PATTERN` | Language-specific | Regex for coverage path filtering (Python only) |
 | `TEST_COMMAND` | Language-specific | Custom test command |
 | `COVERAGE_COMMAND` | Language-specific | Custom coverage command |
 | `GIT_COMMIT` | `false` | Auto-commit improvements |
 | `WORK_DIR` | `.ralph_loop_work` | Working directory for artifacts |
 | `CLEANUP_WORK_DIR` | `false` | Delete work dir after archiving |
+| `CLAUDE_CLI_CMD` | `claude` | Claude CLI command path |
+| `CLAUDE_CLI_ARGS` | (empty) | Additional CLI arguments |
+| `CONFIG_FILE` | `.ralph-loop.yaml` | Config file path |
+| `GIT_AUTHOR_NAME` | `Claude` | Git commit author name |
+| `GIT_AUTHOR_EMAIL` | `noreply@anthropic.com` | Git commit author email |
 
 ## Language Adapters
 
@@ -100,7 +105,6 @@ coverage_pattern: "^src/"
 language: javascript
 test_command: "npm test -- --coverage"
 coverage_command: "npx c8 report"
-coverage_pattern: "^src/"
 ```
 
 ### Go
@@ -109,7 +113,6 @@ coverage_pattern: "^src/"
 language: go
 test_command: "go test -coverprofile=coverage.out ./..."
 coverage_command: "go tool cover -func=coverage.out"
-coverage_pattern: ""
 ```
 
 ## Custom Prompts

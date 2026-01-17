@@ -50,7 +50,7 @@ Each adapter implements 3 functions:
 
 | Function | Purpose | Return |
 |----------|---------|--------|
-| `adapter_apply_defaults()` | Set default TEST_COMMAND, COVERAGE_COMMAND | void |
+| `adapter_apply_defaults()` | Set default TEST_COMMAND, COVERAGE_COMMAND, COVERAGE_PATTERN | void |
 | `adapter_run_tests(iter_dir)` | Execute tests, save output to iter_dir | exit code file |
 | `adapter_measure_coverage(iter_dir)` | Parse coverage, return percentage | stdout |
 

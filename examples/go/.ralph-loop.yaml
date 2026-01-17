@@ -17,11 +17,6 @@ test_command: "go test -coverprofile=coverage.out ./..."
 #   - go tool cover -html=coverage.out -o coverage.html
 coverage_command: "go tool cover -func=coverage.out"
 
-# Regex pattern to filter coverage paths
-# Go's coverage output format is different, pattern may not apply
-# Leave empty to use total coverage
-coverage_pattern: ""
-
 # Target coverage percentage to achieve
 target_coverage: 75
 
