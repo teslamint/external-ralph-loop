@@ -2,6 +2,8 @@
 # adapters/go.sh - Go language adapter for Ralph Loop
 # Supports: go test with built-in coverage
 
+set -euo pipefail
+
 # Apply default values for Go if not already set
 adapter_apply_defaults() {
   : "${TEST_COMMAND:=go test -coverprofile=coverage.out ./...}"

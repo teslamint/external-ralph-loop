@@ -20,8 +20,14 @@ COVERAGE_COMMAND="${COVERAGE_COMMAND:-}"
 
 # Claude Code CLI
 CLAUDE_CLI_CMD="${CLAUDE_CLI_CMD:-claude}"
-CLAUDE_CLI_ARGS="${CLAUDE_CLI_ARGS:-}"
 CLAUDE_CLI_FIXED_FLAGS=(--dangerously-skip-permissions --permission-mode bypassPermissions --print --verbose)
+CLAUDE_TIMEOUT="${CLAUDE_TIMEOUT:-3600}"
+
+# Convert CLAUDE_CLI_ARGS string to array (handles spaces properly)
+CLAUDE_CLI_ARGS_ARRAY=()
+if [[ -n "${CLAUDE_CLI_ARGS:-}" ]]; then
+  read -ra CLAUDE_CLI_ARGS_ARRAY <<< "$CLAUDE_CLI_ARGS"
+fi
 
 # Working directory
 WORK_DIR="${WORK_DIR:-.ralph_loop_work}"
@@ -33,6 +39,10 @@ GIT_AUTHOR_EMAIL="${GIT_AUTHOR_EMAIL:-noreply@anthropic.com}"
 
 # Artifact management
 CLEANUP_WORK_DIR="${CLEANUP_WORK_DIR:-false}"
+
+# Prompt output limits
+STDOUT_TAIL_LINES="${STDOUT_TAIL_LINES:-1000}"
+STDERR_TAIL_LINES="${STDERR_TAIL_LINES:-200}"
 
 # ====== Utilities ======
 die() { echo "[ERROR] $*" >&2; exit 1; }
@@ -113,6 +123,11 @@ fi
 
 # shellcheck source=/dev/null
 source "$ADAPTER_FILE"
+
+# Validate required adapter functions exist
+for func in adapter_apply_defaults adapter_run_tests adapter_measure_coverage; do
+  type "$func" &>/dev/null || die "Adapter missing required function: $func"
+done
 
 # Apply adapter defaults for unset values
 adapter_apply_defaults
@@ -203,10 +218,10 @@ build_prompt_for_claude() {
     echo "===== Current Status ====="
     echo "- Iteration: $iter"
     echo "- Test execution result (exitCode=$exit_code)"
-    echo "--- Test stdout (last 1000 lines) ---"
-    tail -n 1000 "$iter_dir/test.stdout.txt" 2>/dev/null || echo "(empty)"
-    echo "--- Test stderr (last 200 lines) ---"
-    tail -n 200 "$iter_dir/test.stderr.txt" 2>/dev/null || echo "(empty)"
+    echo "--- Test stdout (last $STDOUT_TAIL_LINES lines) ---"
+    tail -n "$STDOUT_TAIL_LINES" "$iter_dir/test.stdout.txt" 2>/dev/null || echo "(empty)"
+    echo "--- Test stderr (last $STDERR_TAIL_LINES lines) ---"
+    tail -n "$STDERR_TAIL_LINES" "$iter_dir/test.stderr.txt" 2>/dev/null || echo "(empty)"
     echo
     echo "Current coverage: ${cov_pct}%"
     echo
@@ -220,12 +235,18 @@ build_prompt_for_claude() {
 
 call_claude_cli() {
   local iter_dir="$1"
-  echo "[CALL] Claude Code CLI: $CLAUDE_CLI_CMD $CLAUDE_CLI_ARGS ${CLAUDE_CLI_FIXED_FLAGS[*]}"
+  echo "[CALL] Claude Code CLI: $CLAUDE_CLI_CMD ${CLAUDE_CLI_ARGS_ARRAY[*]:-} ${CLAUDE_CLI_FIXED_FLAGS[*]} (timeout: ${CLAUDE_TIMEOUT}s)"
   set +e
-  "$CLAUDE_CLI_CMD" $CLAUDE_CLI_ARGS "${CLAUDE_CLI_FIXED_FLAGS[@]}" <"$iter_dir/prompt.combined.txt" 2>&1 | tee "$iter_dir/claude.log"
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "$CLAUDE_TIMEOUT" "$CLAUDE_CLI_CMD" "${CLAUDE_CLI_ARGS_ARRAY[@]:-}" "${CLAUDE_CLI_FIXED_FLAGS[@]}" <"$iter_dir/prompt.combined.txt" 2>&1 | tee "$iter_dir/claude.log"
+  else
+    "$CLAUDE_CLI_CMD" "${CLAUDE_CLI_ARGS_ARRAY[@]:-}" "${CLAUDE_CLI_FIXED_FLAGS[@]}" <"$iter_dir/prompt.combined.txt" 2>&1 | tee "$iter_dir/claude.log"
+  fi
   local code=$?
   set -e
-  if [[ $code -ne 0 ]]; then
+  if [[ $code -eq 124 ]]; then
+    echo "[WARN] Claude Code CLI timed out after ${CLAUDE_TIMEOUT}s."
+  elif [[ $code -ne 0 ]]; then
     echo "[WARN] Claude Code CLI exited with non-zero status (exit=$code)."
   fi
 }
@@ -271,6 +292,11 @@ archive_iteration_artifacts() {
       return 1
     }
 
+    # Verify archive integrity
+    if ! tar -tzf "$archive_name" >/dev/null 2>&1; then
+      echo "[WARN] Archive verification failed: $archive_name may be corrupt"
+    fi
+
     local archive_size
     archive_size="$(du -h "$archive_name" 2>/dev/null | cut -f1 || echo "unknown")"
 
@@ -298,6 +324,11 @@ archive_final_artifacts() {
       return 1
     }
 
+    # Verify archive integrity
+    if ! tar -tzf "$archive_name" >/dev/null 2>&1; then
+      echo "[WARN] Archive verification failed: $archive_name may be corrupt"
+    fi
+
     local archive_size
     archive_size="$(du -h "$archive_name" 2>/dev/null | cut -f1 || echo "unknown")"
 
@@ -314,6 +345,15 @@ archive_final_artifacts() {
     echo "[WARN] Work directory not found: $WORK_DIR"
   fi
 }
+
+# ====== Interrupt Handler ======
+cleanup_on_interrupt() {
+  echo
+  echo "[INTERRUPT] Received termination signal. Cleaning up..."
+  archive_final_artifacts
+  exit 130
+}
+trap cleanup_on_interrupt INT TERM
 
 # ====== Main Loop ======
 echo "[START] Ralph Loop - Test Coverage Improvement (Claude Tool-First Mode)"

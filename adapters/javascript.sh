@@ -2,6 +2,8 @@
 # adapters/javascript.sh - JavaScript/TypeScript language adapter for Ralph Loop
 # Supports: jest, vitest, c8, nyc
 
+set -euo pipefail
+
 # Apply default values for JavaScript if not already set
 adapter_apply_defaults() {
   : "${TEST_COMMAND:=npm test -- --coverage}"

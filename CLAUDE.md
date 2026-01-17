@@ -68,6 +68,18 @@ Each adapter implements 3 functions:
 4. Create final archive
 ```
 
+### Supported YAML Keys
+
+| Key | Type | Description |
+|-----|------|-------------|
+| `language` | string | Language adapter: python, javascript, go |
+| `target_coverage` | number | Target coverage percentage (0-100) |
+| `max_iterations` | number | Maximum loop iterations |
+| `prompt_file` | string | Path to custom prompt file |
+| `coverage_pattern` | string | Regex to filter coverage paths (Python only) |
+| `test_command` | string | Test execution command |
+| `coverage_command` | string | Coverage report command |
+
 ## Contributing
 
 ### Add New Language Adapter

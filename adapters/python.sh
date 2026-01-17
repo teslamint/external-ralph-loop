@@ -2,6 +2,8 @@
 # adapters/python.sh - Python language adapter for Ralph Loop
 # Supports: pytest, coverage, uv/pip
 
+set -euo pipefail
+
 # Apply default values for Python if not already set
 adapter_apply_defaults() {
   : "${TEST_COMMAND:=uv run pytest -q}"
